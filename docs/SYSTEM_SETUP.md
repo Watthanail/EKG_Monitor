@@ -151,6 +151,47 @@ ssh -T git@github.com
 
 Expected: `Hi Watthanail/<repository>! You've successfully authenticated, but GitHub does not provide shell access.`
 
+### D4. Set the Ethernet address first (optional)
+
+The setup scripts in Parts E and F set the address for you. To set it **before** that (for
+example to reach the Pi over the cable straight away), run these commands on the Pi. They use the
+same connection names as the setup scripts, so running the scripts later just updates them.
+
+**Pi 5 (radar), 192.168.2.20:**
+
+```bash
+nmcli device status                         # the cable port is normally eth0
+sudo nmcli connection delete mmwave-eth 2>/dev/null
+sudo nmcli connection add type ethernet ifname eth0 con-name mmwave-eth \
+     ipv4.method manual ipv4.addresses 192.168.2.20/24 ipv4.never-default yes \
+     ipv6.method ignore connection.autoconnect yes connection.autoconnect-priority 100
+sudo nmcli connection up mmwave-eth
+ip -4 addr show eth0                        # expect: inet 192.168.2.20/24
+```
+
+**Pi 4 (CMS6000), 192.168.2.25:**
+
+```bash
+sudo nmcli connection delete vitals-eth 2>/dev/null
+sudo nmcli connection add type ethernet ifname eth0 con-name vitals-eth \
+     ipv4.method manual ipv4.addresses 192.168.2.25/24 ipv4.never-default yes \
+     ipv6.method ignore connection.autoconnect yes connection.autoconnect-priority 100
+sudo nmcli connection up vitals-eth
+ip -4 addr show eth0                        # expect: inet 192.168.2.25/24
+```
+
+- `ipv4.never-default yes` = no gateway on Ethernet, so **Wi-Fi stays the internet connection**
+  (needed for `git clone`, updates and network time).
+- With a router on the Ethernet side, use instead: `ipv4.gateway 192.168.2.1 ipv4.dns 192.168.2.1`
+  and leave out `ipv4.never-default yes`.
+- `connection up` says *no suitable device* until a cable is plugged in; the address is applied as
+  soon as it is.
+- Check from the other Pi or the laptop: `ping 192.168.2.20` / `ping 192.168.2.25`.
+- To go back to automatic addressing: `sudo nmcli connection delete mmwave-eth` (or `vitals-eth`).
+
+If you did this step, you can skip the Ethernet part of the setup: `sudo SET_ETH=0 bash rpi/setup.sh`
+on the Pi 5, and leave out `SET_ETH=1` on the Pi 4. Running it anyway does no harm.
+
 ---
 
 ## Part E. Raspberry Pi 5: radar
