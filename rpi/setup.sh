@@ -20,7 +20,7 @@ REBOOT=no
 
 echo "== Packages"
 apt-get update
-apt-get install -y python3 python3-numpy i2c-tools
+apt-get install -y python3 i2c-tools
 apt-get install -y util-linux-extra 2>/dev/null || true   # provides hwclock on Bookworm
 
 echo "== Timezone: $TZ_NAME"

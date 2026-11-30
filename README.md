@@ -10,8 +10,6 @@ the timestamps stay correct when the Pi has no Wi-Fi or internet.
 | `cms6000_protocol.py` | Stream decoder (see `PROTOCOL.md` for what is confirmed and what is guesswork) |
 | `recorder.py` | Daily files `data/YYYY-MM-DD.bin` (raw) and `.jsonl` (decoded, with receive time) |
 | `clock.py` | Reports the time source (NTP / DS3231 / none). Run `python3 clock.py` to check |
-| `main.py` | Older console-only receiver |
-| `cms6000_file_reader.py` | Reader for the monitor's stored-file format (needs numpy) |
 | `rpi/` | Raspberry Pi setup: DS3231 clock and a systemd service that starts the app at boot |
 
 ## Raspberry Pi setup
@@ -83,8 +81,8 @@ Each `.jsonl` file has `connected`/`disconnected` lines with the clock status:
 
 ```bash
 python monitor_app.py --demo                    # synthetic signals, to check the page
-python monitor_app.py --replay cms6000_raw.bin  # play back the sample capture
+python monitor_app.py --replay data/2026-11-30.bin  # play back a recording
 python monitor_app.py --record data             # live, with recording
 ```
 
-`cms6000_raw.bin` is a sample capture with all sensors disconnected and test patient names.
+Only the Python standard library is needed (Python 3.8+).

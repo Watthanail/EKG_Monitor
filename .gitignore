@@ -3,3 +3,10 @@ __pycache__/
 .claude/settings.local.json
 data/
 cms6000_messages.jsonl
+
+# Kept locally, not needed by the app/server on the Pi
+.claude/
+main.py
+cms6000_file_reader.py
+requirements.txt
+*.bin
