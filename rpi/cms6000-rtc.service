@@ -1,0 +1,12 @@
+[Unit]
+Description=Set system clock from DS3231 RTC (for offline use)
+After=systemd-modules-load.service
+Before=cms6000-monitor.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cms6000-rtc boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

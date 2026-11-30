@@ -1,0 +1,6 @@
+[Unit]
+Description=Save network time into the DS3231 RTC
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cms6000-rtc sync

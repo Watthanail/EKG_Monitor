@@ -1,7 +1,7 @@
 
 import json
 import socket
-from datetime import datetime
+from clock import clock_status, describe, now_iso
 
 from cms6000_protocol import StreamParser, summary
 
@@ -18,6 +18,7 @@ server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 server.bind((HOST, PORT))
 server.listen(5)
 
+print(describe(clock_status()))
 print(f"CMS6000 TCP Server listening on port {PORT}")
 print("Waiting for patient monitor connection...")
 
@@ -42,7 +43,7 @@ try:
                 if not data:
                     break
 
-                timestamp = datetime.now().isoformat()
+                timestamp = now_iso()
                 raw.write(data)
 
                 for msg in parser.feed(data):

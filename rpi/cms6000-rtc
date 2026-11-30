@@ -1,0 +1,45 @@
+#!/bin/sh
+# DS3231 clock helper, installed as /usr/local/sbin/cms6000-rtc by rpi/setup.sh
+#   cms6000-rtc boot   set the system clock from the DS3231 (unless network time already set it)
+#   cms6000-rtc sync   copy network time into the DS3231 (only when NTP is synchronized)
+#   cms6000-rtc show   print the RTC and system time
+
+ntp_synced() {
+    [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = "yes" ]
+}
+
+case "$1" in
+boot)
+    # The i2c-rtc overlay loads the driver during boot; give it a moment to create /dev/rtc0.
+    i=0
+    while [ ! -e /dev/rtc0 ] && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done
+    if [ ! -e /dev/rtc0 ]; then
+        echo "No RTC found (/dev/rtc0). Check the DS3231 wiring and 'dtoverlay=i2c-rtc,ds3231'."
+        exit 0
+    fi
+    if ntp_synced; then
+        echo "Network time already set: $(date)"
+    elif hwclock --hctosys; then
+        echo "System clock set from DS3231: $(date)"
+    else
+        echo "Could not read the DS3231. If it was never set, connect to the internet once."
+    fi
+    ;;
+sync)
+    [ -e /dev/rtc0 ] || exit 0
+    if ntp_synced; then
+        hwclock --systohc && echo "DS3231 updated from network time: $(date)"
+    else
+        echo "No network time, DS3231 left as is"
+    fi
+    ;;
+show)
+    echo "System: $(date)"
+    echo "DS3231: $(hwclock --show 2>&1)"
+    timedatectl show -p NTPSynchronized
+    ;;
+*)
+    echo "usage: $0 boot|sync|show"
+    exit 1
+    ;;
+esac

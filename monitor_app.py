@@ -3,6 +3,7 @@
     python monitor_app.py                            # wait for the real monitor on port 515
     python monitor_app.py --replay cms6000_raw.bin   # play back a saved capture
     python monitor_app.py --demo                     # synthetic waveforms, to test the screen only
+    python monitor_app.py --record data              # also keep daily timestamped files in data/
 
 Then open http://localhost:8080 (or http://<this-pc-ip>:8080 from another computer).
 Uses only the Python standard library.
@@ -19,7 +20,9 @@ from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from clock import clock_status, describe
 from cms6000_protocol import ECG_LAYOUTS, StreamParser, lead_name, split_ecg
+from recorder import Recorder
 
 PAGE = Path(__file__).with_name("monitor.html")
 ECG_LAYOUT = "block7"  # set from --ecg-layout
@@ -112,7 +115,7 @@ def set_status(hub, status, detail=""):
     print(f"[{time.strftime('%H:%M:%S')}] {status} {detail}")
 
 
-def run_listener(hub, port, save_path, raw_mode):
+def run_listener(hub, port, save_path, raw_mode, recorder=None):
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("0.0.0.0", port))
@@ -122,6 +125,8 @@ def run_listener(hub, port, save_path, raw_mode):
         conn, addr = srv.accept()
         conn.settimeout(15)  # keepalives arrive every cycle; silence means the link is gone
         set_status(hub, "connected", addr[0])
+        if recorder:
+            print(recorder.event("connected", source=addr[0]))
         parser = StreamParser()
         count = 0
         try:
@@ -129,13 +134,18 @@ def run_listener(hub, port, save_path, raw_mode):
                 while data := conn.recv(4096):
                     if raw:
                         raw.write(data)
-                    for msg in parser.feed(data):
+                    messages = parser.feed(data)
+                    if recorder:
+                        recorder.write(data, messages, not parser.buf, addr[0])
+                    for msg in messages:
                         count += 1
                         print_raw(msg, raw_mode, count)
                         publish_message(hub, msg)
         except OSError as e:
             print(f"Connection error: {e}")
         set_status(hub, "disconnected", addr[0])
+        if recorder:
+            recorder.event("disconnected", source=addr[0], partial_bytes=len(parser.buf))
 
 
 def run_replay(hub, path, cycle_seconds, raw_mode):
@@ -233,6 +243,8 @@ def main():
     ap.add_argument("--port", type=int, default=515, help="TCP port the monitor connects to (default 515)")
     ap.add_argument("--web-port", type=int, default=8080, help="port for the browser page (default 8080)")
     ap.add_argument("--save", metavar="FILE", help="also append the raw stream to FILE")
+    ap.add_argument("--record", metavar="DIR",
+                    help="keep daily files DIR/YYYY-MM-DD.bin (raw) and .jsonl (decoded, with receive time)")
     ap.add_argument("--replay", metavar="FILE", help="play back a saved capture instead of listening")
     ap.add_argument("--cycle", type=float, default=1.0, help="replay: seconds per data cycle (default 1.0)")
     ap.add_argument("--demo", action="store_true", help="show synthetic signals (not patient data)")
@@ -248,13 +260,19 @@ def main():
     global ECG_LAYOUT
     ECG_LAYOUT = args.ecg_layout
     hub = Hub()
+    print(describe(clock_status()))
+    recorder = Recorder(args.record) if args.record else None
     if args.demo:
         source = threading.Thread(target=run_demo, args=(hub,), daemon=True)
     elif args.replay:
         source = threading.Thread(target=run_replay, args=(hub, args.replay, args.cycle, args.raw), daemon=True)
     else:
-        source = threading.Thread(target=run_listener, args=(hub, args.port, args.save, args.raw), daemon=True)
+        source = threading.Thread(target=run_listener, args=(hub, args.port, args.save, args.raw, recorder),
+                                  daemon=True)
     source.start()
+
+    if recorder and (args.demo or args.replay):
+        print("Note: --record only records the live monitor, not --demo or --replay")
 
     web = ThreadingHTTPServer(("0.0.0.0", args.web_port), make_handler(hub))
     web.daemon_threads = True

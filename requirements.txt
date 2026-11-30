@@ -1,0 +1,1 @@
+numpy  # only for cms6000_file_reader.py; monitor_app.py uses the standard library
