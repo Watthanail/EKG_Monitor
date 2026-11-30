@@ -10,6 +10,30 @@ has no network.
 Its architecture follows the reference MUI AI-Nose application (FastAPI, SQLite, signed
 sessions, `nmcli` networking, a single-page front end, systemd + kiosk deployment).
 
+## Ethernet static IP (192.168.2.25)
+
+Set this first on the Pi (it stays after a reboot). Wi-Fi keeps the internet connection.
+
+Option 1, with the script in this repository:
+
+```bash
+sudo bash rpi/setup_ethernet.sh                    # sets eth0 to 192.168.2.25/24
+```
+
+Option 2, the same by hand (before cloning):
+
+```bash
+sudo nmcli connection delete vitals-eth 2>/dev/null
+sudo nmcli connection add type ethernet ifname eth0 con-name vitals-eth ipv4.method manual ipv4.addresses 192.168.2.25/24 ipv4.never-default yes ipv6.method ignore connection.autoconnect yes connection.autoconnect-priority 100
+sudo nmcli connection up vitals-eth
+ip -4 addr show eth0                  # expect: inet 192.168.2.25/24
+ping 192.168.2.20                          # the other Raspberry Pi
+```
+
+With a router on Ethernet: `sudo bash rpi/setup_ethernet.sh 192.168.2.25/24 192.168.2.1` (adds the gateway).
+Back to automatic (DHCP): `sudo nmcli connection delete vitals-eth`.
+Full guide: [docs/SYSTEM_SETUP.md](docs/SYSTEM_SETUP.md).
+
 ## What it does
 
 | Page | Purpose |
