@@ -168,7 +168,7 @@ def main():
         cms.call("POST", "/api/measurement/ack")
 
         # 2. Start on the CMS6000: the radar follows, with its own recipe of the same name.
-        radar.call("POST", "/api/radar/profile", {"name": "vitals_1tx4rx.cfg"})
+        radar.call("POST", "/api/radar/profile", {"profile": "vitals_1tx4rx.cfg"})
         time.sleep(2)
         code, s = cms.call("POST", "/api/measurement/start", {"recipe_id": rc["id"], "file_name": "joint two"})
         check(code == 200 and s["sync"]["role"] == "leader", "CMS6000 started as leader")

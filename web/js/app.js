@@ -18,6 +18,10 @@ const PAGES = [
   { id: "analysis", title: "File Analysis", icon: "analysis", mod: analysis },
   { id: "network", title: "Network", icon: "network", mod: network },
 ];
+// Pages only one kind of device has, loaded on demand (this file is the same in both apps).
+const DEVICE_PAGES = {
+  radar: [{ id: "radar", title: "Radar Setup", icon: "radar", src: "./pages/radar.js", after: "monitor" }],
+};
 const IDLE_SIGN_OUT_MS = 30 * 60 * 1000;
 export const app = { info: null, current: null };
 let initialised = false;
@@ -105,6 +109,13 @@ async function enter() {
   renderUser();
   if (!initialised) {
     initialised = true;
+    for (const extra of DEVICE_PAGES[app.info.device_kind] || []) {
+      const mod = await import(extra.src);
+      PAGES.splice(PAGES.findIndex(p => p.id === extra.after) + 1, 0, { ...extra, mod });
+      const section = Object.assign(document.createElement("section"), { className: "page", id: `page-${extra.id}` });
+      section.dataset.page = extra.id;
+      $(`#page-${extra.after}`).after(section);
+    }
     $("#nav").innerHTML = PAGES.map(p => `<li><a href="#/${p.id}" data-page="${p.id}">${icon(p.icon)}<span>${p.title}</span></a></li>`).join("");
     PAGES.forEach(p => p.mod.init($(`#page-${p.id}`), app));
     window.addEventListener("hashchange", route);

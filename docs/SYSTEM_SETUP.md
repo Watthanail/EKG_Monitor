@@ -365,6 +365,21 @@ answer*, check `ping` (Part G) and that the other app runs.
 
 ## Part J. First measurement (test)
 
+### J0. Check the radar settings (Pi 5)
+
+Radar → **Radar Setup**:
+
+1. **Connection**: the ports are `/dev/mmwave_cli` and `/dev/mmwave_data` (press **Auto-detect** if not).
+   The status shows *connected* and the frame count goes up.
+2. **Radar profile**: start from `vitals_2tx4rx.cfg` or `vitals_1tx4rx.cfg`. To change antennas, frame
+   rate, range samples, chirps per frame, detection threshold or distance, use the form (or edit the
+   `.cfg` text); the check below must say *Profile looks good*. Built-in profiles are read-only: use
+   **Save as** (e.g. `ward_20fps.cfg`).
+3. **Apply**: **Start / Restart radar**. The Monitor page shows the person within a few seconds.
+4. Optional, on the **Monitor** page: with a person straight in front (0°), press **Calibrate RX** once.
+
+A recipe can then use the new profile (File Config → Radar profile).
+
 ### J1. Create the recipe on both devices
 
 Use **the same recipe name** on both, so each device uses its own settings whichever side starts.
