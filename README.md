@@ -1,5 +1,7 @@
 # VitalSense: vital signs monitoring & recording
 
+> **Setting up the system from scratch (both Raspberry Pis, blank SD card to first linked measurement):** see [docs/SYSTEM_SETUP.md](docs/SYSTEM_SETUP.md).
+
 A touchscreen-friendly web application for a Raspberry Pi that receives live data from a
 Contec CMS6000-family patient monitor, shows it in real time, and records measurements as CSV
 files with patient details. A DS3231 real-time clock keeps timestamps correct when the device
