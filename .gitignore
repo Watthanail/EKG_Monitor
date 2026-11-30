@@ -1,12 +1,14 @@
 __pycache__/
 *.pyc
+.venv/
+.env
 .claude/settings.local.json
-data/
-cms6000_messages.jsonl
-
-# Kept locally, not needed by the app/server on the Pi
 .claude/
-main.py
-cms6000_file_reader.py
-requirements.txt
+
+# Device data: patient recordings, database, audit log, session key. Never commit.
+data/
+
+# Kept locally, not part of the app
+/cms6000_file_reader.py
 *.bin
+/main.py

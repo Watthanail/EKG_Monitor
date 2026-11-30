@@ -1,0 +1,4 @@
+# Installed by rpi/setup.sh as /etc/sudoers.d/vitals (with @USER@ replaced).
+# Lets the VitalSense service change Wi-Fi / Ethernet settings through NetworkManager.
+# Only nmcli is allowed; the app passes every value as a separate argument (no shell).
+@USER@ ALL=(root) NOPASSWD: /usr/bin/nmcli *

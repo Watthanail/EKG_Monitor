@@ -1,0 +1,6 @@
+# VitalSense runtime. Tested with these versions on Python 3.11 (Raspberry Pi OS Bookworm)
+# and 3.13. Needs Python >= 3.10.
+fastapi==0.136.0
+uvicorn==0.44.0
+websockets==16.0
+pydantic==2.13.2

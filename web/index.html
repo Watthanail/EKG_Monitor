@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>VitalSense</title>
+<link rel="icon" href="/static/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/app.css">
+<script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+
+<!-- Sign-in -->
+<section id="login" class="login" hidden>
+  <div class="login-card">
+    <div class="login-mark" aria-hidden="true"></div>
+    <h1 class="login-title" data-app-name>VitalSense</h1>
+    <p class="login-sub">Vital signs monitoring &amp; recording</p>
+    <form id="login-form" autocomplete="on" novalidate>
+      <label class="field"><span>Username</span>
+        <input name="username" autocomplete="username" required autocapitalize="off" spellcheck="false"></label>
+      <label class="field"><span>Password</span>
+        <input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Sign in</button>
+    </form>
+    <form id="first-password-form" hidden novalidate>
+      <p class="login-note">For security, set a new password before first use.</p>
+      <label class="field"><span>Current password</span>
+        <input name="current" type="password" autocomplete="current-password" required></label>
+      <label class="field"><span>New password</span>
+        <input name="new" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="field"><span>Confirm new password</span>
+        <input name="confirm" type="password" autocomplete="new-password" required></label>
+      <p class="form-error" id="first-password-error" role="alert"></p>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Save password</button>
+    </form>
+    <p class="login-foot"><span data-app-name>VitalSense</span> <span id="login-version"></span></p>
+  </div>
+</section>
+
+<!-- Application shell -->
+<div id="shell" class="shell" hidden>
+  <nav class="sidebar" aria-label="Main">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-text"><b data-app-name>VitalSense</b><small>Monitoring &amp; Recording</small></div>
+    </div>
+    <ul class="nav" id="nav"></ul>
+    <div class="sidebar-foot">
+      <button class="user-chip" id="user-chip" type="button" aria-haspopup="menu" aria-expanded="false">
+        <span class="avatar" id="user-avatar"></span>
+        <span class="user-text"><b id="user-name"></b><small id="user-role"></small></span>
+      </button>
+      <div class="menu" id="user-menu" role="menu" hidden></div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title"><h1 id="page-title"></h1></div>
+      <div class="topbar-right">
+        <button class="rec-pill" id="rec-pill" type="button" hidden><span class="rec-dot"></span><span id="rec-pill-text">REC</span></button>
+        <span class="chip" id="demo-chip" hidden>DEMO DATA</span>
+        <a class="conn" id="peer-chip" href="#/network" hidden title="Linked device"><span class="dot"></span><span class="conn-text"></span></a>
+        <span class="conn" id="conn-chip"><span class="dot"></span><span class="conn-text">Connecting…</span></span>
+        <span class="clock" id="clock"></span>
+      </div>
+    </header>
+    <main class="pages" id="pages">
+      <section class="page" id="page-overview" data-page="overview"></section>
+      <section class="page" id="page-monitor" data-page="monitor"></section>
+      <section class="page" id="page-config" data-page="config"></section>
+      <section class="page" id="page-download" data-page="download"></section>
+      <section class="page" id="page-analysis" data-page="analysis"></section>
+      <section class="page" id="page-network" data-page="network"></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal-root" id="modal-root"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

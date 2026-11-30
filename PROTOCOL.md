@@ -36,7 +36,7 @@ Values use **9999 as "no value"**, as int16 (`0f 27`) or float32 (`00 3c 1c 46`)
 **0x14 ECG (989 bytes, likely)**: waveform uint8 @6..902 (896 bytes, 0x80 = baseline), `ff ff ff ff` @902,
 3 × float32 @906 (ST1/ST2/ST3, likely), int16 @918 = HR (speculative), three ±0.2 float pairs near the end (ST alarm limits, likely).
 
-- 896 is not divisible by 3. Two layouts fit exactly (speculative, `monitor_app.py --ecg-layout`):
+- 896 is not divisible by 3. Two layouts fit exactly (speculative; choose with `VITALS_ECG_LAYOUT` in `.env`):
   `block7`/`interleave7` = 7 leads (I, II, III, aVR, aVL, aVF, V) × 128 samples;
   `ecg3resp` = ECG1/ECG2/ECG3 × 256 + RESP × 128. RESP limits sit in this packet, so RESP may share it.
 - Alarm limits are int16 triplets (high, low, level): @933 HR 160/62/1, @939 RESP 30/8/2 (likely).

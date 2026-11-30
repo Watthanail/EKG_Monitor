@@ -1,7 +1,7 @@
 [Unit]
 Description=Set system clock from DS3231 RTC (for offline use)
 After=systemd-modules-load.service
-Before=cms6000-monitor.service
+Before=vitals.service
 
 [Service]
 Type=oneshot
